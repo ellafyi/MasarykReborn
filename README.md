@@ -117,7 +117,7 @@ From the old bot:
 - [ ] Message logging and backups
 - [x] Course channels: search MUNI courses, join/leave them, get access to their channels. The catalog comes from IS daily. `/course join` gives access to a course's channel, or records interest in an interest channel until enough members want it, then creates it and DMs them. Members who leave or stay silent for a year lose their course access (after an admin has reviewed `/courses prune`). `/courses` (admins) lists, links, creates, recovers and prunes course channels.
 - [ ] Verification, welcome DMs and the rules channel
-- [ ] Role menus (pick roles and channels by reacting)
+- [x] Role menus: set up in `roleMenus` in the config. Reacting to the bot's menu messages gives roles, and a menu can allow only one (colours). Turn off Discord's Onboarding customization questions, or locked-out members can give themselves roles back.
 - [ ] Auto-created threads in some channels
 - [x] Fun commands: emoji, avatars, server icon/banner, http.cat
 - [x] `/touch-grass`: lock yourself out of the server for 1 hour to 1 week (e.g. to study). Your roles are taken away and only a read-only timeout channel stays visible; roles come back on their own. `/touch-grass-check` (admins) verifies the setup.

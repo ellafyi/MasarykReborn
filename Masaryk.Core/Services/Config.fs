@@ -65,6 +65,31 @@ let private missingChannels (guild: SocketGuild) (configuration: Configuration) 
         match configuration.Courses.ShowAllRole with
         | Some id when isNull (guild.GetRole id) -> $"courses showAllRole: there's no role {id} on this server"
         | _ -> ()
+
+        match configuration.RoleMenus with
+        | Some settings ->
+            if isNull (guild.GetTextChannel settings.ChannelId) then
+                $"roleMenus channel: there's no text channel {settings.ChannelId} on this server"
+
+            for menu in settings.Menus do
+                for choice in menu.Choices do
+                    let where = $"roleMenus '{menu.Title}' {choice.Emoji}"
+
+                    match RoleMenus.Menus.emote choice.Emoji with
+                    | None -> $"{where}: isn't an emoji"
+                    | Some(:? Emote as custom) when guild.Emotes |> Seq.forall (fun e -> e.Id <> custom.Id) ->
+                        $"{where}: custom emoji must be from this server"
+                    | _ -> ()
+
+                    match guild.GetRole choice.Role with
+                    | null -> $"{where}: there's no role {choice.Role} on this server"
+                    | role when role.IsEveryone || role.IsManaged ->
+                        $"{where}: @everyone and bot or booster roles can't be given out"
+                    | role when role.Permissions.Administrator -> $"{where}: the role must not have Administrator"
+                    | role when role.Position >= guild.CurrentUser.Hierarchy ->
+                        $"{where}: the role isn't below my own role, so I can't give it out"
+                    | _ -> ()
+        | None -> ()
     ]
 
 let private http = new HttpClient()

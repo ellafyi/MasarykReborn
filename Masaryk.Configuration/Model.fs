@@ -54,6 +54,31 @@ type CourseSettings =
         InactiveDays: int option
     }
 
+/// One reaction in a role menu.
+type RoleChoice =
+    {
+        /// A Unicode emoji or a custom one as `<:name:id>`.
+        Emoji: string
+        Role: uint64
+        /// Text next to the emoji. None shows the role.
+        Label: string option
+    }
+
+type RoleMenu =
+    {
+        Title: string
+        /// Members keep only one role of the menu, e.g. a colour.
+        Exclusive: bool
+        Choices: RoleChoice list
+    }
+
+/// Roles picked by reacting to the bot's menus in `ChannelId`.
+type RoleMenuSettings =
+    {
+        ChannelId: uint64
+        Menus: RoleMenu list
+    }
+
 /// Everything a server's admins can change about the bot.
 type Configuration =
     {
@@ -64,4 +89,6 @@ type Configuration =
         Restaurants: Restaurant list
         /// Unset turns /touch-grass off.
         Lockout: LockoutSettings option
+        /// Unset turns the role menus off.
+        RoleMenus: RoleMenuSettings option
     }

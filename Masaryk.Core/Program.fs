@@ -90,6 +90,7 @@ let features: Feature list =
         Menu.Feature.start
         Lockout.Feature.start
         Config.start
+        RoleMenus.Feature.start
     ]
 
 let token () =

@@ -54,4 +54,5 @@ let configuration: Configuration =
             }
         Restaurants = restaurants
         Lockout = None
+        RoleMenus = None
     }

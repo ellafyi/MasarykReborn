@@ -19,6 +19,8 @@
         <Compile Include="Services\Shared\Period.fs" />
         <Compile Include="Services\Shared\Cooldown.fs" />
         <Compile Include="Services\Shared\Schedule.fs" />
+        <Compile Include="Services\RoleMenus\Menus.fs" />
+        <Compile Include="Services\RoleMenus\Feature.fs" />
         <Compile Include="Services\Config.fs" />
         <Compile Include="Services\Starboard\Domain.fs" />
         <Compile Include="Services\Starboard\Evaluation.fs" />

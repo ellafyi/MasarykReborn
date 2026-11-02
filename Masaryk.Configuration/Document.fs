@@ -34,6 +34,33 @@ let private boardProblems (boards: Board list) : string list =
                     $"starboard.boards: '{left.Name}' and '{right.Name}' could both claim the same message"
     ]
 
+let private roleMenuProblems (settings: RoleMenuSettings option) : string list =
+    let duplicated (items: 'T list) =
+        items |> List.countBy id |> List.exists (fun (_, count) -> count > 1)
+
+    match settings with
+    | None -> []
+    | Some settings ->
+        [
+            for index, menu in List.indexed settings.Menus do
+                let path = $"roleMenus.menus[{index}]"
+
+                if menu.Title.Length > 256 then
+                    $"{path}.title: at most 256 characters"
+
+                if menu.Choices.IsEmpty then
+                    $"{path}.roles: add at least one role"
+
+                if menu.Choices.Length > 20 then
+                    $"{path}.roles: Discord allows at most 20 reactions on a message"
+
+                if duplicated (menu.Choices |> List.map _.Emoji) then
+                    $"{path}.roles: each emoji can be used once per menu"
+
+            if duplicated (settings.Menus |> List.collect (fun menu -> menu.Choices |> List.map _.Role)) then
+                "roleMenus: each role can be in only one menu"
+        ]
+
 /// The version the file was exported from, if it says, and the configuration it describes.
 let read (json: string) : Result<int64 option * Configuration, string list> =
     let errors = ResizeArray<string>()
@@ -180,6 +207,22 @@ let read (json: string) : Result<int64 option * Configuration, string list> =
                 Source = need o "source" source
             })
 
+    let roleChoice =
+        record [ "emoji"; "role"; "label" ] (fun o ->
+            {
+                Emoji = need o "emoji" text
+                Role = need o "role" discordId
+                Label = optional o "label" None text
+            })
+
+    let roleMenu =
+        record [ "title"; "exclusive"; "roles" ] (fun o ->
+            {
+                Title = need o "title" text
+                Exclusive = optional o "exclusive" None flag |> Option.defaultValue false
+                Choices = need o "roles" (list roleChoice)
+            })
+
     // A section object holding a single setting.
     let section (path, value: JsonElement) (name: string) key (fallback: 'T option) convert =
         match value.TryGetProperty name with
@@ -195,7 +238,15 @@ let read (json: string) : Result<int64 option * Configuration, string list> =
 
         let result =
             record
-                [ "version"; "logChannel"; "starboard"; "courses"; "lockout"; "menu" ]
+                [
+                    "version"
+                    "logChannel"
+                    "starboard"
+                    "courses"
+                    "lockout"
+                    "roleMenus"
+                    "menu"
+                ]
                 (fun o ->
                     let version =
                         match (snd o).TryGetProperty "version" with
@@ -217,6 +268,22 @@ let read (json: string) : Result<int64 option * Configuration, string list> =
                                 "lockout"
                                 value
                         | _ -> Defaults.configuration.Lockout
+
+                    let roleMenus =
+                        match (snd o).TryGetProperty "roleMenus" with
+                        | true, value ->
+                            record
+                                [ "channel"; "menus" ]
+                                (fun s ->
+                                    let menus = optional s "menus" None (list roleMenu) |> Option.defaultValue []
+
+                                    match optional s "channel" None discordId with
+                                    | Some channel -> Some { ChannelId = channel; Menus = menus }
+                                    | None when menus.IsEmpty -> None
+                                    | None -> fail "roleMenus.channel" "set it, or remove the menus")
+                                "roleMenus"
+                                value
+                        | _ -> Defaults.configuration.RoleMenus
 
                     let courses =
                         let fallback = Defaults.configuration.Courses
@@ -257,6 +324,7 @@ let read (json: string) : Result<int64 option * Configuration, string list> =
                             section o "menu" "restaurants" (Some Defaults.configuration.Restaurants) (list restaurant)
                             |> Option.defaultValue []
                         Lockout = lockout
+                        RoleMenus = roleMenus
                     })
                 ""
                 document.RootElement
@@ -264,7 +332,7 @@ let read (json: string) : Result<int64 option * Configuration, string list> =
         if errors.Count > 0 then
             Error(List.ofSeq errors)
         else
-            match boardProblems (snd result).Boards with
+            match boardProblems (snd result).Boards @ roleMenuProblems (snd result).RoleMenus with
             | [] -> Ok result
             | problems -> Error problems
     with :? JsonException as error ->
@@ -315,6 +383,27 @@ let private restaurantJson (restaurant: Restaurant) =
     $$"""
       { "name": {{quote restaurant.Name}}, "icon": {{quote restaurant.Icon}}, "color": "#{{restaurant.Color.ToString "x6"}}", "url": {{quote restaurant.Url}}, "source": {{sourceJson restaurant.Source}} }"""
 
+let private roleMenuJson (menu: RoleMenu) =
+    let choice (choice: RoleChoice) =
+        let label =
+            choice.Label
+            |> Option.map (fun label -> $", \"label\": {quote label}")
+            |> Option.defaultValue ""
+
+        $$"""
+          { "emoji": {{quote choice.Emoji}}, "role": "{{choice.Role}}"{{label}} }"""
+
+    let exclusive = if menu.Exclusive then "true" else "false"
+    let choices = menu.Choices |> List.map choice |> String.concat ","
+
+    $$"""
+      {
+        "title": {{quote menu.Title}},
+        "exclusive": {{exclusive}},
+        "roles": [{{choices}}
+        ]
+      }"""
+
 /// The file people edit: every setting, explained, with placeholders for unset ones.
 let export (version: int64) (configuration: Configuration) : string =
     let logChannel =
@@ -349,6 +438,14 @@ let export (version: int64) (configuration: Configuration) : string =
 
     let lockoutRole = lockoutId _.RoleId "\"<role ID>\""
     let lockoutChannel = lockoutId _.ChannelId "\"<channel ID>\""
+
+    let roleMenuChannel =
+        discordId "\"<channel ID>\"" (configuration.RoleMenus |> Option.map _.ChannelId)
+
+    let roleMenus =
+        configuration.RoleMenus
+        |> Option.map (fun settings -> settings.Menus |> List.map roleMenuJson |> String.concat ",")
+        |> Option.defaultValue ""
 
     let restaurants =
         configuration.Restaurants |> List.map restaurantJson |> String.concat ","
@@ -398,6 +495,17 @@ let export (version: int64) (configuration: Configuration) : string =
     // Leave both unset to turn /touch-grass off.
     "role": {{lockoutRole}},
     "channel": {{lockoutChannel}}
+  },
+
+  "roleMenus": {
+    // Roles members pick by reacting. The bot posts one message per menu in `channel`.
+    // "exclusive": true allows one role per member, e.g. colours. "label" is optional.
+    // The bot's role must be above these roles. Unset `channel` turns this off.
+    "channel": {{roleMenuChannel}},
+    "menus": [{{roleMenus}}
+      // Another menu:
+      // { "title": "<title>", "exclusive": false, "roles": [{ "emoji": "📚", "role": "<role ID>", "label": "<text>" }] }
+    ]
   },
 
   "menu": {
