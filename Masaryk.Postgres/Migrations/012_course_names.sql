@@ -1,4 +1,4 @@
--- Courses keep only their current name; nothing read the per-term history.
+-- Courses keep only their current name. Nothing read the per-term history.
 ALTER TABLE course ADD COLUMN name text;
 
 UPDATE course c

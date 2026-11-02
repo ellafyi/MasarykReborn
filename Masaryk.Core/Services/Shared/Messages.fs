@@ -4,7 +4,7 @@ open Discord
 open Discord.Rest
 open Discord.WebSocket
 
-/// Messages people wrote in this guild; bots, webhooks and system messages don't count.
+/// Messages people wrote in this guild. Bots, webhooks and system messages don't count.
 let fromMember (guildId: uint64) (message: IMessage) : bool =
     match message.Channel with
     | :? IGuildChannel as channel ->

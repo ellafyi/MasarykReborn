@@ -20,7 +20,7 @@ type MenuSource =
     | Menicka of id: int
     /// A restaurant in the lepsimenu.cz API.
     | LepsiMenu of id: string
-    /// A Wolt venue; only menu categories whose slug contains `category` count.
+    /// A Wolt venue. Only menu categories whose slug contains `category` count.
     | Wolt of slug: string * category: string
     /// Táo's own weekly menu page.
     | Tao

@@ -1,5 +1,5 @@
 -- Every server setting in one document (format: Masaryk.Configuration). Saving adds a
--- revision; the newest one per guild is in use.
+-- revision, and the newest one per guild is in use.
 CREATE TABLE configuration_revision
 (
     id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -26,7 +26,7 @@ CREATE TRIGGER configuration_saved
     FOR EACH ROW
 EXECUTE FUNCTION notify_configuration_saved();
 
--- Carry over the starboard boards and the log channel; the rest keeps its defaults.
+-- Carry over the starboard boards and the log channel. The rest keeps its defaults.
 INSERT INTO configuration_revision (guild_id, document)
 SELECT g.guild_id,
        jsonb_build_object(

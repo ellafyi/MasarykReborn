@@ -8,7 +8,7 @@ open System.Threading.Tasks
 open Masaryk.Configuration
 
 type Menu =
-    /// Today's items; none means no menu today.
+    /// Today's items. None means no menu today.
     | Items of Parsing.Item list
     | Unavailable
     | LinkOnly

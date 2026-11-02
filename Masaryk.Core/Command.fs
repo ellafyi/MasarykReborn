@@ -10,7 +10,7 @@ type Command =
         Name: string
         Description: string
         Options: SlashCommandOptionBuilder list
-        /// Who can use the command by default; None means everyone.
+        /// Who can use the command by default. None means everyone.
         Permission: GuildPermission option
         Handle: SocketSlashCommand -> Task
     }
@@ -21,7 +21,7 @@ type Context =
         Client: DiscordSocketClient
         GuildId: uint64
         Database: NpgsqlDataSource
-        /// Read `Current` at use time; it changes when someone saves a new revision.
+        /// Read `Current` at use time. It changes when someone saves a new revision.
         Configuration: ConfigurationStore
     }
 

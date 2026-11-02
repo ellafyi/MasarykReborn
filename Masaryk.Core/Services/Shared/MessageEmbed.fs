@@ -45,7 +45,7 @@ let shorten (limit: int) (value: string) : string =
     if value.Length <= limit then
         value
     else
-        // Don't split an emoji or other surrogate pair; Discord would show a replacement character.
+        // Don't split an emoji or other surrogate pair. Discord would show a replacement character.
         let cut = limit - 1
 
         let cut =
@@ -60,7 +60,7 @@ let shorten (limit: int) (value: string) : string =
 let private isSpoiler (file: Attachment) : bool =
     file.Filename.StartsWith("SPOILER_", StringComparison.Ordinal)
 
-/// Discord attachment URLs without their query parameters; other URLs unchanged.
+/// Discord attachment URLs without their query parameters. Other URLs are unchanged.
 let private imageUrl (url: string) : string =
     match Uri.TryCreate(url, UriKind.Absolute) with
     | true, uri when

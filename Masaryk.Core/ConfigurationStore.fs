@@ -8,7 +8,7 @@ open Masaryk.Postgres
 type ConfigurationStore(repository: ConfigurationRepository, guildId: uint64) =
     let mutable state = 0L, Defaults.configuration
 
-    /// The revision in use; 0 when none was saved and the defaults apply.
+    /// The revision in use, or 0 when the defaults apply.
     member _.Version = fst state
     member _.Current = snd state
 

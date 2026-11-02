@@ -80,7 +80,7 @@ type Matching =
         Links: (Course * uint64) list
         /// Channels named like a course that isn't in the catalog.
         Unknown: string list
-        /// Courses more than one channel claims; none of them gets linked.
+        /// Courses claimed by more than one channel. None of them gets linked.
         Contested: (Course * string list) list
     }
 

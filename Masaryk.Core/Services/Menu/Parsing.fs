@@ -55,7 +55,7 @@ let private menickaName = Regex("<div class='polozka'>(.*?)</div>", options)
 let private menickaPrice = Regex("<div class='cena'>(.*?)</div>", options)
 let private menickaOrder = Regex("<span class='poradi'>.*?</span>", options)
 
-/// Items listed for the day; a closed day or one without a menu has none.
+/// Items listed for the day. A closed day or one without a menu has none.
 let menicka (today: DateOnly) (html: string) : Item list =
     menickaDays.Matches(html)
     |> Seq.map _.Groups[1].Value

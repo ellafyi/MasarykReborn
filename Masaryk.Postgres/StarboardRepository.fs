@@ -14,7 +14,7 @@ type StarboardPost =
 
 /// Whether a source message is already on a starboard.
 type StarboardRecord =
-    /// Posted by this bot; the count it shows can be updated.
+    /// Posted by this bot, so the count it shows can be updated.
     | Posted of StarboardPost
     /// Posted by the old bot, which this bot can't edit.
     | Legacy

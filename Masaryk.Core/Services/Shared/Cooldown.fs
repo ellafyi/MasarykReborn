@@ -6,7 +6,7 @@ open System.Threading.Tasks
 open Discord
 open Discord.WebSocket
 
-/// Run `handle` at most once per `period` for each user; earlier tries get a private reply.
+/// Run `handle` at most once per `period` for each user. Earlier tries get a private reply.
 let limit (period: TimeSpan) (handle: SocketSlashCommand -> Task) : SocketSlashCommand -> Task =
     let lastUse = ConcurrentDictionary<uint64, DateTimeOffset>()
 

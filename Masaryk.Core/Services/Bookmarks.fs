@@ -1,4 +1,4 @@
-/// React with :bookmark: to get a copy of a message in your DMs; react with :wastebasket: on it to delete it.
+/// React with :bookmark: to get a copy of a message in your DMs. React with :wastebasket: on the copy to delete it.
 module Masaryk.Core.Services.Bookmarks
 
 open System
@@ -32,13 +32,13 @@ type Request =
         Emote: IEmote
     }
 
-/// Custom server emotes named "bookmark" don't count; only the default emoji does.
+/// Only the default emoji counts, not custom emotes named "bookmark".
 let private isEmoji (names: Set<string>) (emote: IEmote) : bool =
     match emote with
     | :? Emoji as emoji -> names.Contains emoji.Name
     | _ -> false
 
-/// Save from this guild's channels and threads; delete only inside DMs.
+/// Save from this guild's channels and threads. Delete only inside DMs.
 let action (emote: IEmote) (channel: IChannel) (guildId: uint64) : Action =
     match channel with
     | :? IGuildChannel as guildChannel when guildChannel.GuildId = guildId && isEmoji saveEmoji emote -> Action.Save
@@ -90,7 +90,7 @@ let private delete (client: DiscordSocketClient) (channel: IMessageChannel) (req
 
 let handle (client: DiscordSocketClient) (guildId: uint64) (request: Request) : Task<unit> =
     task {
-        // Fetch through REST; DM channels are usually missing from the gateway cache.
+        // Fetch through REST. DM channels are usually missing from the gateway cache.
         let! channel = client.Rest.GetChannelAsync(request.ChannelId)
         let channel = channel :> IChannel
 
@@ -100,7 +100,7 @@ let handle (client: DiscordSocketClient) (guildId: uint64) (request: Request) : 
         | _ -> ()
     }
 
-/// Queue matching reactions immediately; channel and message checks happen in the worker.
+/// Queue matching reactions at once. The worker checks the channel and message.
 let subscribe (client: DiscordSocketClient) (requests: MailboxProcessor<Request>) : unit =
     let handler
         (_: Cacheable<IUserMessage, uint64>)

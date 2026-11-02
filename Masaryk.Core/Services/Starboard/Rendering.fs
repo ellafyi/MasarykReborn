@@ -45,7 +45,7 @@ let create (message: IMessage) (parents: IMessage list) (reaction: QualifyingRea
 
     // The chain needs room for at least "…" and a line break above the starred message.
     if not parents.IsEmpty && room >= 2 then
-        // The starred message has priority; keep the newest replies that fit above it.
+        // The starred message comes first. Keep the newest replies that fit above it.
         let lines = parents |> List.rev |> List.map chainLine
 
         let fitting =

@@ -13,7 +13,7 @@ let subcommand (name: string) (description: string) (options: SlashCommandOption
 let textChannel (name: string) (description: string) =
     (option name description ApplicationCommandOptionType.Channel).AddChannelType(ChannelType.Text).WithRequired(true)
 
-/// A channel option for counting statistics; threads and forum posts count toward their parent.
+/// A channel option for counting statistics. Threads and forum posts count toward their parent.
 let channelFilter (description: string) =
     let channel = option "channel" description ApplicationCommandOptionType.Channel
 

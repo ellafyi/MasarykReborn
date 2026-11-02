@@ -22,7 +22,7 @@ type CourseRepository(dataSource: NpgsqlDataSource) =
             Name = r.GetString 3
         }
 
-    /// Add new courses and rename changed ones; returns how many were added and renamed.
+    /// Add new courses and rename changed ones. Returns how many were added and renamed.
     member _.Import(courses: CatalogCourse list) : Task<int * int> =
         task {
             let courses = courses |> List.distinctBy (fun c -> c.Faculty, c.Code)

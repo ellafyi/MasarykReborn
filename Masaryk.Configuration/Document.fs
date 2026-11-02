@@ -1,5 +1,5 @@
 /// The configuration as text: a commented file for people, plain JSON for storage.
-/// Missing keys get their default; `"<…>"` placeholders mean "not set".
+/// Missing keys get their default. `"<…>"` placeholders mean "not set".
 module Masaryk.Configuration.Document
 
 open System
@@ -16,7 +16,7 @@ let private overlap (targets: Set<uint64>) (left: Board) (right: Board) =
     | SourceMode.Blacklist, SourceMode.Whitelist -> not (Set.difference (sources right) left.Channels).IsEmpty
     | SourceMode.Blacklist, SourceMode.Blacklist -> true
 
-/// Problems with the boards as a whole; each message may belong to at most one board.
+/// Problems with the boards as a whole. Each message may belong to at most one board.
 let private boardProblems (boards: Board list) : string list =
     let duplicates (key: Board -> 'K) =
         boards |> List.countBy key |> List.exists (fun (_, count) -> count > 1)
@@ -98,7 +98,7 @@ let read (json: string) : Result<int64 option * Configuration, string list> =
         | true, value when value.ValueKind <> JsonValueKind.Null -> convert path value
         | _ -> fail path "is missing"
 
-    // A missing key gets `fallback`; a placeholder or null means unset.
+    // A missing key gets `fallback`. A placeholder or null means unset.
     let optional
         (path, value: JsonElement)
         (name: string)
@@ -338,7 +338,7 @@ let read (json: string) : Result<int64 option * Configuration, string list> =
     with :? JsonException as error ->
         Error [ $"line {error.LineNumber.GetValueOrDefault() + 1L}: isn't valid JSON" ]
 
-/// A JSON string that keeps emoji and accents readable; System.Text.Json would escape emoji.
+/// A JSON string that keeps emoji and accents readable. System.Text.Json would escape emoji.
 let private quote (text: string) =
     let escape c =
         match c with
@@ -458,13 +458,13 @@ let export (version: int64) (configuration: Configuration) : string =
   // Leave as is: the import is refused if someone changed the configuration since.
   "version": {{version}},
 
-  // Where the bot reports progress and problems; make it visible to admins only.
+  // Where the bot reports progress and problems. Make it visible to admins only.
   // Optional: without it, progress goes to the private reply of the command.
   "logChannel": {{logChannel}},
 
   "starboard": {
     // Messages reaching `threshold` reactions with one emoji are reposted to `target`.
-    // mode "whitelist": only messages from `channels`; "blacklist": every channel except `channels`.
+    // mode "whitelist": only messages from `channels`. "blacklist": every channel except `channels`.
     // A message may belong to at most one board. "active": false keeps a board without posting.
     "boards": [{{boards}}
       // Another board:

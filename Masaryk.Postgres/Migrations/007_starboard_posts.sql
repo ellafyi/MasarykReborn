@@ -1,4 +1,4 @@
--- Starboard posts are rendered from the live message; only what prevents reposting
+-- Starboard posts are rendered from the live message. Only what prevents reposting
 -- and lets the bot update the posted count is kept.
 CREATE TABLE starboard_post
 (

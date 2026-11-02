@@ -68,7 +68,7 @@ type LegacyImport(dataSource: NpgsqlDataSource) =
             return Map.ofList rows
         }
 
-    /// When the old bot's backup ends; channels it never saw continue from here.
+    /// When the old bot's backup ends. Channels it never saw continue from here.
     member _.DumpEnd() : Task<DateTime> =
         task {
             let! last =

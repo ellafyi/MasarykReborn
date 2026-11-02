@@ -20,12 +20,12 @@ let ids (values: uint64 seq) : obj =
     values |> Seq.map decimal |> Seq.toArray |> box
 
 /// The start of the period in $1 ("all", "year", "month" or "week") as a local Prague
-/// timestamp; "all" is -infinity.
+/// timestamp. "all" is -infinity.
 let periodStart =
     "CASE WHEN $1 = 'all' THEN '-infinity'::timestamp ELSE date_trunc($1, now() AT TIME ZONE 'Europe/Prague') END"
 
 /// Bind values to $1, $2, etc. in list order, then return the same command.
-/// This only adds parameters; it doesn't call Npgsql's Prepare method.
+/// This only adds parameters. It doesn't call Npgsql's Prepare method.
 let prepare (command: NpgsqlCommand) (values: obj seq) : NpgsqlCommand =
     for value in values do
         command.Parameters.Add(NpgsqlParameter(Value = value)) |> ignore

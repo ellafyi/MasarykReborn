@@ -63,7 +63,7 @@ let clientReady (commands: Command list) () : Task =
     }
 
 
-/// A command's permission is only Discord's default; server settings can widen it, so check it here too.
+/// Server settings can widen a command's permission, so check it here too.
 let allowed (command: Command) (interaction: SocketSlashCommand) =
     match command.Permission, interaction.User with
     | None, _ -> true

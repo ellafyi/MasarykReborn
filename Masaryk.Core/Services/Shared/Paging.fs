@@ -5,8 +5,8 @@ open System.Collections.Generic
 open System.Threading.Tasks
 open Discord
 
-/// Discord.Net gives up on requests that wait more than 15 s for a rate limit; Discord makes them wait ~30 s.
-/// (No timeout at all crashes Discord.Net's rate limiter.)
+/// Discord.Net gives up after waiting 15 s for a rate limit, but Discord makes it wait ~30 s.
+/// No timeout at all crashes Discord.Net's rate limiter.
 let patient () =
     RequestOptions(Timeout = Nullable 300_000)
 

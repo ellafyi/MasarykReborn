@@ -66,7 +66,7 @@ let evaluate
             match Evaluation.resolveBoard boards (Messages.parentChannel source) with
             | None -> return None
             | Some board ->
-                // Fetch through REST; gateway caches can miss old messages or recent reactions.
+                // Fetch through REST. Gateway caches can miss old messages or recent reactions.
                 let! message = (source :?> IMessageChannel).GetMessageAsync(reaction.MessageId)
 
                 if isNull message then
