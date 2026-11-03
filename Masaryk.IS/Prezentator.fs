@@ -103,21 +103,13 @@ let private send (http: HttpClient) (credentials: Credentials) (template: string
         request.Headers.Authorization <- AuthenticationHeaderValue("Basic", token)
         request.Headers.Add("Origin", "https://is.muni.cz")
         request.Headers.Referrer <- endpoint
+        request.Headers.ConnectionClose <- true
         return! http.SendAsync request
     }
 
 let run (http: HttpClient) (credentials: Credentials) (template: string) : Task<string> =
     task {
-        let! sent =
-            task {
-                try
-                    return! send http credentials template
-                with :? HttpRequestException ->
-                    // IS now and then drops a request before answering.
-                    return! send http credentials template
-            }
-
-        use response = sent
+        use! response = send http credentials template
         let! bytes = response.Content.ReadAsByteArrayAsync()
         let body = Encoding.UTF8.GetString(bytes).TrimStart '\uFEFF'
 
