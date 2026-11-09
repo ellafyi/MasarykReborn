@@ -116,6 +116,12 @@ let private cat =
             let code = unbox<int64> (value "code").Value
             image interaction $"HTTP {code}" $"https://http.cat/{code}.jpg")
 
+let private algo =
+    command "algo" "Secret for passing Algo I" [] (fun interaction ->
+        interaction.RespondAsync(
+            "https://cdn.discordapp.com/attachments/504193929839902729/1473246422248722550/IMG_1324.gif"
+        ))
+
 let start: Feature =
     fun context ->
         let guild () = context.Client.GetGuild context.GuildId
