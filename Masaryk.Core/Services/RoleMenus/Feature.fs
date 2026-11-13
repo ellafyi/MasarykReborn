@@ -18,17 +18,24 @@ type private Reaction =
         Added: bool
     }
 
-let private handle (guild: SocketGuild) (message: IUserMessage, menu: RoleMenu) (reaction: Reaction) : Task =
+let private handle
+    (client: DiscordSocketClient)
+    (guildId: uint64)
+    (message: IUserMessage, menu: RoleMenu)
+    (reaction: Reaction)
+    : Task =
     task {
-        match guild.GetUser reaction.UserId with
-        | null -> ()
-        | user when user.IsBot -> ()
-        | user ->
-            match Menus.choice menu reaction.Emote, reaction.Added with
-            | Some choice, true -> do! Menus.give message menu user choice
-            | Some choice, false -> do! Menus.take user choice
-            | None, true -> do! message.RemoveReactionAsync(reaction.Emote, user.Id)
-            | None, false -> ()
+        if reaction.UserId <> client.CurrentUser.Id then
+            // The cached roles lag behind the bot's own changes.
+            match! client.Rest.GetGuildUserAsync(guildId, reaction.UserId) with
+            | null -> ()
+            | user when user.IsBot -> ()
+            | user ->
+                match Menus.choice menu reaction.Emote, reaction.Added with
+                | Some choice, true -> do! Menus.give message menu user choice
+                | Some choice, false -> do! Menus.take user choice
+                | None, true -> do! message.RemoveReactionAsync(reaction.Emote, user.Id)
+                | None, false -> ()
     }
 
 let start: Feature =
@@ -44,7 +51,7 @@ let start: Feature =
                 (fun (reaction: Reaction) -> $"Role menu reaction by {reaction.UserId} on {reaction.MessageId}")
                 (fun reaction ->
                     match messages.Value.TryFind reaction.MessageId with
-                    | Some menu -> handle (client.GetGuild context.GuildId) menu reaction
+                    | Some menu -> handle client context.GuildId menu reaction
                     | None -> Task.CompletedTask)
 
         let queue (added: bool) =
