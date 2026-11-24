@@ -1,5 +1,6 @@
 # Production stack for Portainer: Stacks > Add stack > Repository, compose path `compose.portainer.yaml`, reference `refs/heads/production`.
-# Variables are set in the Portainer UI (there is no .env file).
+# Variables are set in the Portainer UI (there is no .env file). Caddy on the host serves the
+# dashboard over HTTPS from 127.0.0.1:8080.
 #
 # Deploy the inference stack (MasarykTraining) first: it creates the `masaryk` network
 # that the bot joins to reach the language model at http://masaryk:8000/v1.
@@ -28,6 +29,31 @@ services:
     networks:
       - postgres-network
       - llm
+
+  masaryk.web:
+    image: masaryk.web
+    build:
+      context: .
+      dockerfile: Masaryk.Web/Dockerfile
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      BOT_TOKEN: "${BOT_TOKEN:?Set BOT_TOKEN to the Discord bot token}"
+      GUILD_ID: "${GUILD_ID:?Set GUILD_ID to the Discord server ID}"
+      DISCORD_CLIENT_ID: "${DISCORD_CLIENT_ID:?Set DISCORD_CLIENT_ID to the Discord application ID}"
+      DISCORD_CLIENT_SECRET: "${DISCORD_CLIENT_SECRET:?Set DISCORD_CLIENT_SECRET to the Discord application's OAuth2 client secret}"
+      # Caddy sends the original scheme and address in X-Forwarded-* headers.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      MASARYK_DATABASE_CONNECTION_STRING: *database-connection
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8080}:8080"
+    depends_on:
+      masaryk.migrator:
+        condition: service_completed_successfully
+    networks:
+      - postgres-network
+    volumes:
+      - masaryk-dashboard-keys:/keys
 
   masaryk.migrator:
     image: masaryk.migrator
@@ -63,6 +89,7 @@ services:
 
 volumes:
   masaryk-db:
+  masaryk-dashboard-keys:
 
 networks:
   postgres-network:

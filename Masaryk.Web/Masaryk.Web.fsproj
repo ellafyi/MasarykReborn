@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="Guild.fs" />
+        <Compile Include="Forms.fs" />
+        <Compile Include="Views.fs" />
+        <Compile Include="Handlers.fs" />
+        <Compile Include="Program.fs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Masaryk.Configuration\Masaryk.Configuration.fsproj" />
+        <ProjectReference Include="..\Masaryk.Postgres\Masaryk.Postgres.fsproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="AspNet.Security.OAuth.Discord" Version="10.1.0" />
+      <PackageReference Include="Discord.Net.Rest" Version="3.20.1" />
+      <PackageReference Include="Giraffe.ViewEngine" Version="1.4.0" />
+    </ItemGroup>
+
+</Project>

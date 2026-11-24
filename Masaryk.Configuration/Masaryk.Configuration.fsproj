@@ -8,6 +8,11 @@
         <Compile Include="Model.fs" />
         <Compile Include="Defaults.fs" />
         <Compile Include="Document.fs" />
+        <Compile Include="Validation.fs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Discord.Net.Core" Version="3.20.1" />
     </ItemGroup>
 
 </Project>

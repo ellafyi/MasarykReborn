@@ -8,8 +8,8 @@ Discord bot for one server (`GUILD_ID`), written in F# on .NET 10 with Discord.N
 dotnet tool restore                          # pins Fantomas 8.0.7
 git config --local core.hooksPath .githooks  # once per clone
 dotnet build Masaryk.sln
-dotnet fantomas Masaryk.Core Masaryk.Configuration Masaryk.IS Masaryk.Postgres Masaryk.Postgres.Migrator
-docker compose up --build -d                 # dev stack: bot, migrator, Postgres (published on 15432)
+dotnet fantomas Masaryk.Core Masaryk.Configuration Masaryk.IS Masaryk.Postgres Masaryk.Postgres.Migrator Masaryk.Web
+docker compose up --build -d                 # dev stack: bot, dashboard (127.0.0.1:8080), migrator, Postgres (15432)
 docker compose logs -f masaryk.core
 ```
 
@@ -25,7 +25,8 @@ docker compose logs -f masaryk.core
 | `Masaryk.IS` | Everything that talks to IS MU: Prezentátor requests, export parsing, faculties and course pages; depends on nothing else |
 | `Masaryk.Postgres` | Repositories (Npgsql, hand-written SQL in `Sql.fs` helpers) and `Migrations/*.sql` |
 | `Masaryk.Postgres.Migrator` | Runs the migrations with DbUp; Compose runs it before the bot starts |
-| `Masaryk.Configuration` | Per-server settings document (`/config export` and `/config import`); depends on nothing else |
+| `Masaryk.Configuration` | Per-server settings document (`/config export` and `/config import`) and the checks against the live server (`Validation.fs`); references no other project |
+| `Masaryk.Web` | Config dashboard: ASP.NET Core, plain HTML from Giraffe.ViewEngine, htmx in `wwwroot`. Saves configuration revisions; the bot reloads them on its own |
 
 ## Conventions
 
@@ -35,7 +36,9 @@ docker compose logs -f masaryk.core
 - Slash commands are registered on the one guild only; handlers for events must ignore other guilds.
 - Gateway handlers don't do slow work: queue it through `Services/Shared/Worker.fs`.
 - Migrations are numbered `NNN_name.sql`, run in order, one transaction each. Never change the SQL of an applied one; add a new one, and add it as an `EmbeddedResource` in `Masaryk.Postgres.fsproj`. Scripts are listed by hand, so an unlisted file is silently never run. Editing only comments in an applied one is safe: DbUp tracks scripts by name, not content.
-- Settings come from environment variables: `BOT_TOKEN`, `GUILD_ID`, `MASARYK_DATABASE_CONNECTION_STRING`, optional `LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL`, `IS_UCO`, `IS_PASSWORD`. Compose builds the connection string from the `POSTGRES_*` variables.
+- Settings come from environment variables: `BOT_TOKEN`, `GUILD_ID`, `MASARYK_DATABASE_CONNECTION_STRING`, optional `LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL`, `IS_UCO`, `IS_PASSWORD`. The dashboard also needs `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`. Compose builds the connection string from the `POSTGRES_*` variables.
+- `/config import` and the dashboard must refuse the same things: both run `Document.read` and `Validation.problems`. Add new checks there, not in either caller.
+- Dashboard pages check Administrator on every request (`Handlers.admin`), and POSTs need the antiforgery token that htmx sends from `hx-headers`.
 - Commit messages follow `type: summary` (`feat:`, `fix:`, `refactor:`, `build:`).
 
 ## Chat feature
@@ -45,7 +48,7 @@ docker compose logs -f masaryk.core
 
 ## Deployment
 
-- `compose.yaml` is for local development. `compose.portainer.yaml` is the Portainer stack: it builds from Git, takes variables from the Portainer UI, publishes no ports, and joins the external Docker network `masaryk` created by the model's stack. Deploy the model stack first.
+- `compose.yaml` is for local development. `compose.portainer.yaml` is the Portainer stack: it builds from Git, takes variables from the Portainer UI, and joins the external Docker network `masaryk` created by the model's stack. Deploy the model stack first. It publishes only the dashboard, on `127.0.0.1`, for Caddy on the host.
 - Production follows the `production` branch, which only the `Deploy` workflow moves, to a pushed `v*` tag. Pushing `master` deploys nothing; never push `production` by hand.
 - Never publish Postgres or the model API on a public interface.
 

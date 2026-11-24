@@ -19,6 +19,7 @@ All parts of the bot are launched via a Docker Compose stack. Compose provides a
    git config --local core.hooksPath .githooks
    ```
 4. Start everything with `docker compose up --build -d` and follow the bot with `docker compose logs -f masaryk.core`. Postgres is published on port 15432 for a database client.
+5. The dashboard runs on http://localhost:8080. To log in, set `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` in `.env` (the bot app's ID and OAuth2 client secret) and add `http://localhost:8080/signin-discord` to the app's OAuth2 redirects.
 
 The pre-commit hook formats staged F# files with Fantomas and builds the solution; the commit fails if either fails or if formatting changed a file. There is no test project: check a change by running the bot against your test server.
 
@@ -31,6 +32,7 @@ The pre-commit hook formats staged F# files with Fantomas and builds the solutio
 | `Masaryk.Postgres` | Database access: one repository per feature, the shared helpers in `Sql.fs`, and the SQL migrations in `Migrations/`. |
 | `Masaryk.Postgres.Migrator` | Applies the migrations with DbUp. Compose runs it before the bot starts. |
 | `Masaryk.Configuration` | The per-server settings document behind `/config export` and `/config import`. It depends on nothing else. |
+| `Masaryk.Web` | Web dashboard for the server configuration. Admins log in with Discord. |
 
 ### Inside `Masaryk.Core`
 
@@ -101,6 +103,18 @@ git push origin v2026.11.1
 To roll back, run the `Deploy` workflow by hand in GitHub Actions and pick the older tag under *Use workflow from*. Migrations aren't undone, so the older code has to work with the newer schema.
 
 One-time setup: in Portainer, set the stack's repository reference to `refs/heads/production`, turn on GitOps updates with the webhook mechanism, and save the webhook URL as the repository secret `PORTAINER_WEBHOOK`. Don't also add it as a GitHub repository webhook: that would redeploy on every push.
+
+### Dashboard
+
+The `masaryk.web` service listens on `127.0.0.1:8080` (`DASHBOARD_PORT` changes it), and Caddy on the host serves it over HTTPS:
+
+```
+dashboard.example.cz {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+It needs `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` in the stack's variables, and `https://dashboard.example.cz/signin-discord` in the Discord app's OAuth2 redirects. Only members with Administrator can use it, checked on every request. Saving makes a new configuration version, the same as `/config import`, and the bot loads it right away.
 
 ## Planned Features
 

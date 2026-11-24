@@ -9,14 +9,7 @@ open Discord.WebSocket
 open Masaryk.Configuration
 open Masaryk.Core.Services.Shared
 
-/// The emoji, if Discord accepts it.
-let emote (text: string) : IEmote option =
-    match Emote.TryParse text with
-    | true, custom -> Some(custom :> IEmote)
-    | _ ->
-        match Emoji.TryParse text with
-        | true, emoji -> Some(emoji :> IEmote)
-        | _ -> None
+let private emote = Validation.emote
 
 /// Discord sends some emoji with the variation selector U+FE0F and some without.
 let private key (emote: IEmote) =
